@@ -433,6 +433,18 @@
         const SUPER_ADMIN_USER = "superadmin";
         const SUPER_ADMIN_PASS = "menaka2026";
 
+        // Default Society matching legacy index_2.html ("සෙනෙහස නැකම")
+        const DEFAULT_SOCIETIES = [
+            {
+                id: "senehase",
+                societyName: "සෙනෙහස නැකම",
+                adminUsername: "admin",
+                adminPassword: "1982",
+                expiryDate: "2027-12-31",
+                isActive: true
+            }
+        ];
+
         // Global State
         let currentUserRole = null; // 'superadmin' | 'admin' | 'member'
         let currentSocietyId = null;
@@ -443,7 +455,7 @@
         let members = [];
         let mediaItems = [];
         let leaders = [];
-        let visionText = 'සාමාජිකයින් අතර එකමුතුකම, සුහදත්වය සහ අන්‍යෝන්‍ය සහයෝගය වර්ධනය කරගත් ශක්තිමත් සංවිධානයක් බිහි කිරීම.';
+        let visionText = 'පවුලේ සියලු සාමාජිකයින් අතර එකමුතුකම, සුහදත්වය සහ අන්‍යෝන්‍ය සහයෝගය වර්ධනය කරගත් ශක්තිමත් පවුල් සංවිධානයක් බිහි කිරීම.';
         let missionText = 'සාමාජිකයින්ගේ සුබසාධන කටයුතු නංවාලීම, හදිසි අවස්ථාවලදී පෙරමුණ ගැනීම සහ පරම්පරා අතර බැඳීම තවත් තහවුරු කිරීම.';
         let savedGroupLink = '';
         let activeReceiptData = null;
@@ -456,12 +468,82 @@
             return db.collection("societies").doc(socId);
         }
 
-        window.addEventListener('load', function() {
-            // Auto-fill Society ID if passed via URL (?s=societyId)
+        // Copy legacy root collections (members, leaders, media, settings/general) into societies/senehase once
+        async function migrateLegacySenehaseIfNeeded() {
+            const targetSocId = "senehase";
+            const targetRef = socRef(targetSocId);
+            const targetSnap = await targetRef.get();
+
+            if (!targetSnap.exists) {
+                await targetRef.set({
+                    societyName: "සෙනෙහස නැකම",
+                    adminUsername: "admin",
+                    adminPassword: "1982",
+                    expiryDate: "2027-12-31",
+                    isActive: true,
+                    createdAt: new Date().toISOString()
+                }, { merge: true });
+            }
+
+            const updatedSnap = await targetRef.get();
+            const socData = updatedSnap.data() || {};
+            if (socData.legacyMigrated === true) return;
+
+            const existingMembersSnap = await targetRef.collection("members").limit(1).get();
+            const existingLeadersSnap = await targetRef.collection("leaders").limit(1).get();
+            const existingMediaSnap = await targetRef.collection("media").limit(1).get();
+
+            const batch = db.batch();
+            let wroteAny = false;
+
+            if (existingMembersSnap.empty) {
+                const legacyMembers = await db.collection("members").get();
+                legacyMembers.forEach(doc => {
+                    batch.set(targetRef.collection("members").doc(doc.id), doc.data());
+                    wroteAny = true;
+                });
+            }
+
+            if (existingLeadersSnap.empty) {
+                const legacyLeaders = await db.collection("leaders").get();
+                legacyLeaders.forEach(doc => {
+                    batch.set(targetRef.collection("leaders").doc(doc.id), doc.data());
+                    wroteAny = true;
+                });
+            }
+
+            if (existingMediaSnap.empty) {
+                const legacyMedia = await db.collection("media").get();
+                legacyMedia.forEach(doc => {
+                    batch.set(targetRef.collection("media").doc(doc.id), doc.data());
+                    wroteAny = true;
+                });
+            }
+
+            const legacySettingsDoc = await db.collection("settings").doc("general").get();
+            const targetSettingsDoc = await targetRef.collection("settings").doc("general").get();
+            if (legacySettingsDoc.exists && !targetSettingsDoc.exists) {
+                batch.set(targetRef.collection("settings").doc("general"), legacySettingsDoc.data());
+                wroteAny = true;
+            }
+
+            batch.set(targetRef, { legacyMigrated: true }, { merge: true });
+            if (wroteAny || !targetSnap.exists) {
+                await batch.commit();
+            }
+        }
+
+        window.addEventListener('load', async function() {
             const urlParams = new URLSearchParams(window.location.search);
             const urlSoc = urlParams.get('s');
             if (urlSoc) {
                 document.getElementById('loginSocietyId').value = urlSoc.trim();
+            }
+
+            try {
+                await migrateLegacySenehaseIfNeeded();
+            } catch (err) {
+                console.warn("Legacy migration check warning:", err.message);
             }
 
             setTimeout(() => {
@@ -505,6 +587,10 @@
         async function verifyAndBootSocietySession(socId, role, memName) {
             const errorText = document.getElementById('loginError');
             try {
+                if (socId === 'senehase') {
+                    await migrateLegacySenehaseIfNeeded();
+                }
+
                 const doc = await socRef(socId).get();
                 if (!doc.exists) {
                     sessionStorage.clear();
@@ -563,7 +649,26 @@
             }
 
             try {
-                const socDoc = await socRef(socInput).get();
+                if (socInput === 'senehase') {
+                    await migrateLegacySenehaseIfNeeded();
+                }
+
+                let socDoc = await socRef(socInput).get();
+                if (!socDoc.exists) {
+                    const preset = DEFAULT_SOCIETIES.find(s => s.id === socInput);
+                    if (preset) {
+                        await socRef(socInput).set({
+                            societyName: preset.societyName,
+                            adminUsername: preset.adminUsername,
+                            adminPassword: preset.adminPassword,
+                            expiryDate: preset.expiryDate,
+                            isActive: preset.isActive,
+                            createdAt: new Date().toISOString()
+                        }, { merge: true });
+                        socDoc = await socRef(socInput).get();
+                    }
+                }
+
                 if (!socDoc.exists) {
                     errorText.innerText = "⚠️ වැරදි සමිති කේතයක්! නැවත පරීක්ෂා කරන්න.";
                     errorText.classList.remove('hidden');
@@ -1165,3 +1270,6 @@
     </script>
 </body>
 </html>
+```[cite: 1, 2]
+
+දැන් මේ `index.html` එක deploy කරලා Society ID **`senehase`**, Username **`admin`**, Password **`1982`** දාලා log වෙලා බලන්න—පරණ දත්ත ඔක්කොම එන්න ඕනේ[cite: 1, 2]! වැඩ කළාද කියලා කියන්නකෝ[cite: 1, 2].
