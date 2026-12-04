@@ -86,7 +86,7 @@
             <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
                 <div>
                     <label class="text-xs font-bold text-gray-600 block mb-1">සමිති කේතය (Society ID):</label>
-                    <input type="text" id="loginSocietyId" placeholder="උදා: ID" class="w-full border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
+                    <input type="text" id="loginSocietyId" placeholder="උදා: senehase (Super Admin නම් හිස්ව තබන්න)" class="w-full border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
                 </div>
                 <div>
                     <label class="text-xs font-bold text-gray-600 block mb-1">Username:</label>
@@ -102,7 +102,7 @@
         </div>
     </div>
 
-    <!-- SUPER ADMIN PANEL (Menaka's Control Center) -->
+    <!-- SUPER ADMIN PANEL -->
     <div id="superAdminPanel" class="hidden min-h-screen bg-slate-900 text-white pb-12">
         <header class="bg-slate-950 border-b border-slate-800 sticky top-0 z-30">
             <div class="container mx-auto px-6 py-4 flex justify-between items-center">
@@ -118,7 +118,6 @@
         </header>
 
         <main class="container mx-auto px-4 md:px-6 py-8 space-y-8">
-            <!-- Create New Society -->
             <div class="bg-slate-800/80 border border-slate-700 p-6 md:p-8 rounded-3xl shadow-xl">
                 <h2 class="text-lg font-black text-white mb-4">➕ නව සමිති ගිණුමක් සාදන්න (New Society)</h2>
                 <form id="createSocietyForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -127,16 +126,22 @@
                     <input type="text" id="newSocAdminUser" placeholder="සමිති Admin Username" required class="bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
                     <input type="text" id="newSocAdminPass" placeholder="සමිති Admin Password" required class="bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
                     <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">ගාස්තු එකතු කිරීමේ ක්‍රමය (Billing Mode):</label>
+                        <select id="newSocBillingMode" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
+                            <option value="monthly">මාසිකව (Monthly - මාස 12)</option>
+                            <option value="weekly">සතිපතා (Weekly - මාසයකට සති 5)</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="text-[11px] text-slate-400 block mb-1">කල් ඉකුත් වන දිනය (Expiry Date):</label>
                         <input type="date" id="newSocExpiry" required class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-sm text-white focus:ring-2 focus:ring-amber-400 focus:outline-none">
                     </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black p-3 rounded-xl text-sm transition shadow-lg">සමිතිය සාදන්න 🚀</button>
+                    <div class="lg:col-span-3">
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black p-3.5 rounded-xl text-sm transition shadow-lg">සමිතිය සාදන්න 🚀</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Societies List -->
             <div class="bg-slate-800/80 border border-slate-700 rounded-3xl shadow-xl overflow-hidden">
                 <div class="p-6 border-b border-slate-700">
                     <h2 class="text-lg font-black text-white">📋 ලියාපදිංචි සමිති ලැයිස්තුව</h2>
@@ -147,6 +152,7 @@
                             <tr class="bg-slate-900/70 text-slate-400 text-xs uppercase">
                                 <th class="p-4">Society ID / නම</th>
                                 <th class="p-4">Admin Login</th>
+                                <th class="p-4">ක්‍රමය</th>
                                 <th class="p-4">Expiry Date</th>
                                 <th class="p-4">තත්ත්වය</th>
                                 <th class="p-4 text-center">ක්‍රියා</th>
@@ -159,11 +165,11 @@
         </main>
     </div>
 
-    <!-- Main Dashboard Wrapper (Society Admin & Member) -->
+    <!-- Main Dashboard Wrapper -->
     <div id="mainDashboard" class="hidden">
         <!-- Header -->
         <header class="bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-800 text-white shadow-xl sticky top-0 z-30 backdrop-blur">
-            <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="container mx-auto px-6 py-4 flex flex-wrap justify-between items-center gap-3">
                 <div class="flex items-center gap-3">
                     <span class="text-3xl">🌟</span>
                     <div>
@@ -171,6 +177,24 @@
                         <p id="headerSocietyCode" class="text-[11px] text-blue-200"></p>
                     </div>
                 </div>
+
+                <!-- Global Year & Billing Mode Selector Bar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-2 bg-white/15 backdrop-blur px-3 py-1.5 rounded-2xl border border-white/20">
+                        <span class="text-xs font-bold text-blue-100">📆 වර්ෂය:</span>
+                        <select id="selectedYearSelect" onchange="changeSelectedYear(this.value)" class="bg-blue-950/80 text-white text-xs font-black px-3 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer"></select>
+                        <button onclick="addCustomYear()" title="නව වර්ෂයක් එකතු කරන්න" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-2.5 py-1.5 rounded-xl transition">+ වර්ෂය</button>
+                    </div>
+
+                    <div id="adminBillingModeSwitch" class="hidden items-center gap-2 bg-white/15 backdrop-blur px-3 py-1.5 rounded-2xl border border-white/20">
+                        <span class="text-xs font-bold text-blue-100">💳 ක්‍රමය:</span>
+                        <select id="billingModeSelect" onchange="changeSocietyBillingMode(this.value)" class="bg-blue-950/80 text-white text-xs font-black px-3 py-1.5 rounded-xl border border-white/20 focus:outline-none cursor-pointer">
+                            <option value="monthly">මාසික (මාස 12)</option>
+                            <option value="weekly">සතිපතා (මාසයට සති 5)</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-3">
                     <span id="userRoleBadge" class="text-xs bg-white/20 backdrop-blur px-3.5 py-1.5 rounded-full font-semibold hidden md:inline-block border border-white/10"></span>
                     <button onclick="handleLogout()" class="bg-red-500/90 hover:bg-red-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-md">නික්මීම (Logout) 🚪</button>
@@ -198,31 +222,40 @@
                 <div class="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 relative z-10">
                     <div>
-                        <span class="text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full font-bold">සාමාජික දසුන</span>
+                        <span class="text-xs uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full font-bold">සාමාජික දසුන (<span class="activeYearLabel">2026</span> • <span class="activeModeLabel">මාසික</span>)</span>
                         <h2 class="text-2xl md:text-3xl font-black mt-2">ආයුබෝවන්, <span id="welcomeMemberName" class="underline decoration-amber-400 decoration-2"></span>! 👋</h2>
                     </div>
                     <span class="bg-white text-blue-900 px-4 py-2 rounded-2xl text-xs font-black shadow-lg">🆔 සාමාජික අංකය: <span id="welcomeMemberIdNum" class="text-blue-600 font-mono"></span></span>
                 </div>
-                <p class="text-sm text-blue-100 relative z-10">ඔබගේ මාසික ගෙවීම් තත්ත්වය සහ මඟහැරුණු මාස පහතින් බලාගත හැක.</p>
+                <p class="text-sm text-blue-100 relative z-10"><strong class="activeYearLabel">2026</strong> වර්ෂයට අදාළ ඔබගේ ගෙවීම් තත්ත්වය සහ මඟහැරුණු වාර පහතින් බලාගත හැක.</p>
                 
-                <div class="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
-                    <div class="flex items-center gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl flex items-center gap-3">
                         <div class="w-12 h-12 bg-emerald-500/20 text-emerald-300 rounded-xl flex items-center justify-center text-2xl font-bold">💰</div>
                         <div>
-                            <h4 class="text-xs text-blue-200 font-bold uppercase">සමිතියේ සම්පූර්ණ එකතු වූ මුදල</h4>
-                            <p id="memberGrandTotalDisplay" class="text-2xl font-black text-white">Rs. 0</p>
+                            <h4 class="text-xs text-blue-200 font-bold uppercase"><span class="activeYearLabel">2026</span> වර්ෂයේ එකතුව</h4>
+                            <p id="memberGrandTotalDisplay" class="text-xl md:text-2xl font-black text-white">Rs. 0</p>
                         </div>
                     </div>
-                    <button onclick="openMonthlyBreakdownModal()" class="w-full md:w-auto bg-white hover:bg-blue-50 text-blue-900 font-bold px-5 py-3 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2">📊 සමිති මූල්‍ය වාර්තාව (Monthly Breakdown)</button>
+                    <div class="bg-amber-400/20 backdrop-blur-md border border-amber-300/30 p-5 rounded-2xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-amber-400/30 text-amber-200 rounded-xl flex items-center justify-center text-2xl font-bold">🏦</div>
+                            <div>
+                                <h4 class="text-xs text-amber-100 font-bold uppercase">සියලුම වර්ෂවල මුළු එකතුව</h4>
+                                <p id="memberAllYearsTotalDisplay" class="text-xl md:text-2xl font-black text-amber-200">Rs. 0</p>
+                            </div>
+                        </div>
+                        <button onclick="openMonthlyBreakdownModal()" class="bg-white hover:bg-blue-50 text-blue-900 font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-lg whitespace-nowrap">📊 විස්තර</button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white/95 backdrop-blur text-gray-800 p-5 rounded-2xl shadow-inner relative z-10">
                     <div class="bg-green-50/70 p-4 rounded-xl border border-green-100">
-                        <h4 class="text-xs font-black text-green-700 uppercase tracking-wide mb-1 flex items-center gap-1.5">✅ ගෙවූ මාස (Paid Months)</h4>
+                        <h4 id="memberPaidTitle" class="text-xs font-black text-green-700 uppercase tracking-wide mb-1 flex items-center gap-1.5">✅ ගෙවූ වාර (<span class="activeYearLabel">2026</span>)</h4>
                         <p id="memberPaidMonthsList" class="text-sm font-semibold text-gray-700 mt-2">-</p>
                     </div>
                     <div class="bg-red-50/70 p-4 rounded-xl border border-red-100">
-                        <h4 class="text-xs font-black text-red-700 uppercase tracking-wide mb-1 flex items-center gap-1.5">❌ තවම ගෙවිය යුතු මාස (Pending / Higa)</h4>
+                        <h4 id="memberUnpaidTitle" class="text-xs font-black text-red-700 uppercase tracking-wide mb-1 flex items-center gap-1.5">❌ තවම ගෙවිය යුතු වාර (<span class="activeYearLabel">2026</span>)</h4>
                         <p id="memberUnpaidMonthsList" class="text-sm font-semibold text-red-600 mt-2">-</p>
                     </div>
                 </div>
@@ -245,7 +278,7 @@
             </div>
 
             <!-- Dashboard Cards (Admin Only) -->
-            <div id="adminStatsCards" class="grid grid-cols-1 md:grid-cols-3 gap-6 hidden">
+            <div id="adminStatsCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 hidden">
                 <div class="bg-white/80 backdrop-blur p-6 rounded-3xl shadow-xl shadow-blue-500/5 border border-white/50 flex items-center gap-4">
                     <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-inner">👥</div>
                     <div>
@@ -254,15 +287,26 @@
                     </div>
                 </div>
                 
-                <div class="bg-white/80 backdrop-blur p-6 rounded-3xl shadow-xl shadow-green-500/5 border border-white/50 flex items-center justify-between">
-                    <div class="flex items-center gap-4">
+                <div class="bg-white/80 backdrop-blur p-6 rounded-3xl shadow-xl shadow-green-500/5 border border-white/50 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
                         <div class="w-14 h-14 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-inner">💰</div>
                         <div>
-                            <h3 class="text-gray-400 text-xs font-bold uppercase tracking-wider">සමස්ත එකතු වූ මුදල</h3>
-                            <p id="totalCollectedMoney" class="text-2xl md:text-3xl font-black text-green-600 mt-1">Rs. 0</p>
+                            <h3 class="text-gray-400 text-xs font-bold uppercase tracking-wider"><span class="activeYearLabel">2026</span> එකතුව</h3>
+                            <p id="totalCollectedMoney" class="text-xl md:text-2xl font-black text-green-600 mt-1">Rs. 0</p>
                         </div>
                     </div>
-                    <button onclick="openMonthlyBreakdownModal()" class="bg-green-50 hover:bg-green-100 text-green-700 p-2.5 rounded-xl text-xs font-bold transition shadow-sm" title="මාසික විස්තර බලන්න">📊 විස්තර</button>
+                    <button onclick="openMonthlyBreakdownModal()" class="bg-green-50 hover:bg-green-100 text-green-700 p-2.5 rounded-xl text-xs font-bold transition shadow-sm" title="මාසික සහ වාර්ෂික විස්තර බලන්න">📊 විස්තර</button>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur p-6 rounded-3xl shadow-xl shadow-emerald-500/5 border border-emerald-200/70 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-inner">🏦</div>
+                        <div>
+                            <h3 class="text-emerald-700 text-xs font-bold uppercase tracking-wider">සියලු වර්ෂ මුළු එකතුව</h3>
+                            <p id="allYearsTotalMoney" class="text-xl md:text-2xl font-black text-emerald-700 mt-1">Rs. 0</p>
+                        </div>
+                    </div>
+                    <button onclick="openMonthlyBreakdownModal()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 p-2.5 rounded-xl text-xs font-bold transition shadow-sm" title="සියලු වර්ෂවල එකතුව බලන්න">📈 වාර්තා</button>
                 </div>
 
                 <div class="bg-white/80 backdrop-blur p-6 rounded-3xl shadow-xl shadow-purple-500/5 border border-white/50 flex items-center gap-4">
@@ -331,38 +375,28 @@
                     <input type="text" id="address" placeholder="ලිපිනය / ගම" required class="border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
                     <input type="text" id="memberUsername" placeholder="සාමාජිකයාගේ Username එක" required class="border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
                     <input type="text" id="memberPassword" placeholder="සාමාජිකයාගේ Password එක" required class="border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
-                    <input type="number" id="monthlyFee" placeholder="මාසික ගාස්තුව (උදා: 500)" value="500" min="1" required class="border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm lg:col-span-2 focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
+                    <div class="lg:col-span-2">
+                        <input type="number" id="monthlyFee" placeholder="මාසික / සතිපතා ගාස්තුව (උදා: 500 හෝ 100)" value="500" min="1" required class="w-full border border-gray-200 bg-gray-50/50 p-3.5 rounded-2xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white focus:outline-none transition">
+                    </div>
                     <button type="submit" class="lg:col-span-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold p-3.5 rounded-2xl shadow-lg shadow-blue-500/20 transition">සාමාජිකයා සහ ගිණුම සාදන්න ✨</button>
                 </form>
             </div>
 
             <!-- Members Table (Admin Only) -->
             <div id="adminMembersTableContainer" class="bg-white/90 backdrop-blur rounded-3xl shadow-xl overflow-hidden border border-white/50 hidden">
-                <div class="p-6 md:p-8 bg-gray-50/50 border-b border-gray-100">
-                    <h2 class="text-xl font-black text-gray-900">සාමාජික ලැයිස්තුව සහ මාසික ගිණුම් වාර්තාව</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">මාසිකව මුදල් ගෙවූ විට අදාළ කොටුව ටික් (Tick) කරන්න.</p>
+                <div class="p-6 md:p-8 bg-gray-50/50 border-b border-gray-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div>
+                        <h2 id="memberTableHeading" class="text-xl font-black text-gray-900">සාමාජික ලැයිස්තුව සහ ගිණුම් වාර්තාව (<span class="activeYearLabel">2026</span>)</h2>
+                        <p id="memberTableSubHeading" class="text-xs text-gray-500 mt-0.5">තෝරාගත් වර්ෂයට අදාළව මුදල් ගෙවූ විට කොටුව ටික් (Tick) කරන්න.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-black px-3.5 py-2 rounded-xl">💳 <span class="activeModeLabel">මාසික</span></span>
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-black px-3.5 py-2 rounded-xl">📅 වර්ෂය: <span class="activeYearLabel">2026</span></span>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-gray-100/70 text-gray-600 text-xs font-black uppercase tracking-wider">
-                                <th class="p-4 border-b">සා. අංකය / නම / Login විස්තර</th>
-                                <th class="p-4 border-b text-center">ජන</th>
-                                <th class="p-4 border-b text-center">පෙබ</th>
-                                <th class="p-4 border-b text-center">මාර්</th>
-                                <th class="p-4 border-b text-center">අප්‍රේ</th>
-                                <th class="p-4 border-b text-center">මැයි</th>
-                                <th class="p-4 border-b text-center">ජූනි</th>
-                                <th class="p-4 border-b text-center">ජූලි</th>
-                                <th class="p-4 border-b text-center">අගෝ</th>
-                                <th class="p-4 border-b text-center">සැප්</th>
-                                <th class="p-4 border-b text-center">ඔක්</th>
-                                <th class="p-4 border-b text-center">නොවැ</th>
-                                <th class="p-4 border-b text-center">දෙසැ</th>
-                                <th class="p-4 border-b text-center">එකතුව (රු.)</th>
-                                <th class="p-4 border-b text-center">ක්‍රියාව</th>
-                            </tr>
-                        </thead>
+                        <thead id="memberTableHead"></thead>
                         <tbody id="memberTableBody" class="text-gray-700 text-sm divide-y divide-gray-100"></tbody>
                     </table>
                 </div>
@@ -397,13 +431,13 @@
         </div>
     </div>
 
-    <!-- Monthly Breakdown Modal -->
+    <!-- Monthly / Yearly Breakdown Modal -->
     <div id="monthlyModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 md:p-8 relative border border-white/20 transform transition-all">
             <button onclick="closeMonthlyModal()" class="absolute top-5 right-5 text-gray-400 hover:text-gray-600 text-xl font-bold bg-gray-100 hover:bg-gray-200 w-8 h-8 rounded-full flex items-center justify-center transition">&times;</button>
             <div class="text-center border-b border-gray-100 pb-4 mb-4">
-                <h3 class="text-xl font-black text-gray-900">මාසික එකතුවීම් විස්තරය (Monthly Breakdown)</h3>
-                <p class="text-xs text-gray-400 mt-0.5">සෑම මාසයකටම සමිති සාමාජිකයින්ගෙන් ලැබුණු මුදල් ප්‍රමාණය</p>
+                <h3 class="text-xl font-black text-gray-900">මාසික සහ වාර්ෂික එකතුව (<span class="activeYearLabel">2026</span>)</h3>
+                <p class="text-xs text-gray-400 mt-0.5"><span class="activeYearLabel">2026</span> මාසික එකතුව සහ සියලු වර්ෂවල මුළු එකතුව</p>
             </div>
             <div id="monthlyModalContent" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
             <div class="mt-6">
@@ -429,26 +463,29 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // Super Admin Credentials (Menaka's Master Login)
         const SUPER_ADMIN_USER = "superadmin";
         const SUPER_ADMIN_PASS = "menaka2026";
 
-        // Default Society matching legacy index_2.html ("සෙනෙහස නැකම")
         const DEFAULT_SOCIETIES = [
             {
                 id: "senehase",
                 societyName: "සෙනෙහස නැකම",
                 adminUsername: "admin",
                 adminPassword: "1982",
+                billingMode: "monthly",
                 expiryDate: "2027-12-31",
                 isActive: true
             }
         ];
 
-        // Global State
-        let currentUserRole = null; // 'superadmin' | 'admin' | 'member'
+        const BASE_YEARS = ["2025", "2026", "2027", "2028", "2029", "2030"];
+        let availableYears = [...BASE_YEARS];
+        let selectedYear = "2026";
+
+        let currentUserRole = null;
         let currentSocietyId = null;
         let currentSocietyName = "සමිති පද්ධතිය";
+        let currentBillingMode = "monthly"; // 'monthly' (12 slots) | 'weekly' (60 slots: 12 months x 5 weeks)
         let currentLoggedInMember = null;
 
         let societiesList = [];
@@ -462,13 +499,160 @@
         let unsubListeners = [];
 
         const monthNames = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
+        const shortMonthNames = ["ජන", "පෙබ", "මාර්", "අප්‍රේ", "මැයි", "ජූනි", "ජූලි", "අගෝ", "සැප්", "ඔක්", "නොවැ", "දෙසැ"];
+        const WEEKS_PER_MONTH = 5;
+        const TOTAL_WEEK_SLOTS = 12 * WEEKS_PER_MONTH; // 60 slots (5 weeks per month)
 
-        // Helper for Society Firestore Ref
         function socRef(socId) {
             return db.collection("societies").doc(socId);
         }
 
-        // Copy legacy root collections (members, leaders, media, settings/general) into societies/senehase once
+        // Monthly slots (12 booleans)
+        function getMemberYearMonths(member, year = selectedYear) {
+            const yr = String(year);
+            if (member && member.yearlyMonths && Array.isArray(member.yearlyMonths[yr])) {
+                const arr = [...member.yearlyMonths[yr]];
+                while (arr.length < 12) arr.push(false);
+                return arr.slice(0, 12);
+            }
+            if (yr === "2026" && member && Array.isArray(member.months)) {
+                const arr = [...member.months];
+                while (arr.length < 12) arr.push(false);
+                return arr.slice(0, 12);
+            }
+            return new Array(12).fill(false);
+        }
+
+        // Weekly slots (60 booleans = 12 months x 5 weeks)
+        function getMemberYearWeeks(member, year = selectedYear) {
+            const yr = String(year);
+            if (member && member.yearlyWeeks && Array.isArray(member.yearlyWeeks[yr])) {
+                const arr = [...member.yearlyWeeks[yr]];
+                while (arr.length < TOTAL_WEEK_SLOTS) arr.push(false);
+                return arr.slice(0, TOTAL_WEEK_SLOTS);
+            }
+            return new Array(TOTAL_WEEK_SLOTS).fill(false);
+        }
+
+        function getActiveSlotsForYear(member, year = selectedYear) {
+            return currentBillingMode === "weekly"
+                ? getMemberYearWeeks(member, year)
+                : getMemberYearMonths(member, year);
+        }
+
+        function getAllTrackedYears() {
+            const yearSet = new Set([...BASE_YEARS, ...availableYears, String(selectedYear)]);
+            members.forEach(m => {
+                if (m.yearlyMonths && typeof m.yearlyMonths === 'object') {
+                    Object.keys(m.yearlyMonths).forEach(y => {
+                        if (/^\d{4}$/.test(String(y))) yearSet.add(String(y));
+                    });
+                }
+                if (m.yearlyWeeks && typeof m.yearlyWeeks === 'object') {
+                    Object.keys(m.yearlyWeeks).forEach(y => {
+                        if (/^\d{4}$/.test(String(y))) yearSet.add(String(y));
+                    });
+                }
+                if (Array.isArray(m.months)) {
+                    yearSet.add("2026");
+                }
+            });
+            return [...yearSet].sort();
+        }
+
+        function getMemberAllYearsTotal(member) {
+            const fee = member.fee || 0;
+            const years = getAllTrackedYears();
+            let sum = 0;
+            years.forEach(yr => {
+                const ticks = getActiveSlotsForYear(member, yr).filter(Boolean).length;
+                sum += ticks * fee;
+            });
+            return sum;
+        }
+
+        function updateModeLabels() {
+            const isWeekly = currentBillingMode === "weekly";
+            const modeLabelText = isWeekly ? "සතිපතා (මාසයට සති 5)" : "මාසික (මාස 12)";
+
+            document.querySelectorAll('.activeModeLabel').forEach(el => {
+                el.innerText = modeLabelText;
+            });
+
+            const billingSelect = document.getElementById('billingModeSelect');
+            if (billingSelect) {
+                billingSelect.value = currentBillingMode;
+            }
+
+            const feeInput = document.getElementById('monthlyFee');
+            if (feeInput) {
+                feeInput.placeholder = isWeekly
+                    ? "සතිපතා ගාස්තුව (උදා: 100 / 200)"
+                    : "මාසික ගාස්තුව (උදා: 500 / 1000)";
+            }
+
+            const subHeading = document.getElementById('memberTableSubHeading');
+            if (subHeading) {
+                subHeading.innerText = isWeekly
+                    ? "සෑම මාසයකටම සති 5 බැගින් (ස 1 - ස 5) ඇත. මුදල් ගෙවූ සතියට අදාළ කොටුව ටික් (Tick) කරන්න."
+                    : "තෝරාගත් වර්ෂයට අදාළව මාසිකව මුදල් ගෙවූ විට කොටුව ටික් (Tick) කරන්න.";
+            }
+        }
+
+        function changeSocietyBillingMode(newMode) {
+            if (!currentSocietyId || currentUserRole !== 'admin') return;
+            currentBillingMode = newMode === 'weekly' ? 'weekly' : 'monthly';
+            updateModeLabels();
+            renderMembers();
+            socRef(currentSocietyId).set({ billingMode: currentBillingMode }, { merge: true })
+                .catch(err => alert("Error updating mode: " + err.message));
+        }
+
+        function refreshYearSelectors() {
+            const selectEl = document.getElementById('selectedYearSelect');
+            const sortedYears = [...new Set([...BASE_YEARS, ...availableYears, String(selectedYear)])].sort();
+            availableYears = sortedYears;
+
+            if (selectEl) {
+                selectEl.innerHTML = sortedYears
+                    .map(y => `<option value="${y}" ${y === String(selectedYear) ? 'selected' : ''}>${y}</option>`)
+                    .join('');
+            }
+
+            document.querySelectorAll('.activeYearLabel').forEach(el => {
+                el.innerText = selectedYear;
+            });
+        }
+
+        function changeSelectedYear(newYear) {
+            selectedYear = String(newYear);
+            sessionStorage.setItem('saasSelectedYear', selectedYear);
+            refreshYearSelectors();
+            renderMembers();
+            if (currentUserRole === 'member') {
+                renderMemberPersonalStats();
+            }
+        }
+
+        function addCustomYear() {
+            const inputYear = prompt("එකතු කළ යුතු වර්ෂය ඇතුළත් කරන්න (උදා: 2031):", String(Number(selectedYear) + 1));
+            if (!inputYear) return;
+            const cleanYear = inputYear.trim();
+            if (!/^\d{4}$/.test(cleanYear)) {
+                alert("කරුණාකර 2027 වැනි ඉලක්කම් 4ක වර්ෂයක් ඇතුළත් කරන්න.");
+                return;
+            }
+            if (!availableYears.includes(cleanYear)) {
+                availableYears.push(cleanYear);
+            }
+            if (currentSocietyId && currentUserRole === 'admin') {
+                socRef(currentSocietyId).set({
+                    customYears: firebase.firestore.FieldValue.arrayUnion(cleanYear)
+                }, { merge: true }).catch(() => {});
+            }
+            changeSelectedYear(cleanYear);
+        }
+
         async function migrateLegacySenehaseIfNeeded() {
             const targetSocId = "senehase";
             const targetRef = socRef(targetSocId);
@@ -479,6 +663,7 @@
                     societyName: "සෙනෙහස නැකම",
                     adminUsername: "admin",
                     adminPassword: "1982",
+                    billingMode: "monthly",
                     expiryDate: "2027-12-31",
                     isActive: true,
                     createdAt: new Date().toISOString()
@@ -534,6 +719,12 @@
         }
 
         window.addEventListener('load', async function() {
+            const savedYear = sessionStorage.getItem('saasSelectedYear');
+            if (savedYear && /^\d{4}$/.test(savedYear)) {
+                selectedYear = savedYear;
+            }
+            refreshYearSelectors();
+
             const urlParams = new URLSearchParams(window.location.search);
             const urlSoc = urlParams.get('s');
             if (urlSoc) {
@@ -614,8 +805,13 @@
                     return;
                 }
 
+                if (Array.isArray(socData.customYears)) {
+                    availableYears = [...new Set([...availableYears, ...socData.customYears])].sort();
+                }
+
                 currentSocietyId = socId;
                 currentSocietyName = socData.societyName || socId;
+                currentBillingMode = socData.billingMode === 'weekly' ? 'weekly' : 'monthly';
                 currentUserRole = role;
                 currentLoggedInMember = memName || null;
                 bootSocietyApp();
@@ -633,7 +829,6 @@
             const errorText = document.getElementById('loginError');
             errorText.classList.add('hidden');
 
-            // 1. Check Super Admin
             if (uInput.toLowerCase() === SUPER_ADMIN_USER && pInput === SUPER_ADMIN_PASS) {
                 currentUserRole = 'superadmin';
                 sessionStorage.setItem('saasRole', 'superadmin');
@@ -641,7 +836,6 @@
                 return;
             }
 
-            // 2. Society Login requires Society ID
             if (!socInput) {
                 errorText.innerText = "⚠️ කරුණාකර සමිති කේතය (Society ID) ඇතුළත් කරන්න!";
                 errorText.classList.remove('hidden');
@@ -661,6 +855,7 @@
                             societyName: preset.societyName,
                             adminUsername: preset.adminUsername,
                             adminPassword: preset.adminPassword,
+                            billingMode: preset.billingMode,
                             expiryDate: preset.expiryDate,
                             isActive: preset.isActive,
                             createdAt: new Date().toISOString()
@@ -683,7 +878,12 @@
                     return;
                 }
 
-                // Check Society Admin
+                if (Array.isArray(socData.customYears)) {
+                    availableYears = [...new Set([...availableYears, ...socData.customYears])].sort();
+                }
+
+                currentBillingMode = socData.billingMode === 'weekly' ? 'weekly' : 'monthly';
+
                 const adminUser = (socData.adminUsername || 'admin').toString().trim().toLowerCase();
                 const adminPass = (socData.adminPassword || '').toString().trim();
 
@@ -697,7 +897,6 @@
                     return;
                 }
 
-                // Check Society Member
                 const memSnap = await socRef(socInput).collection("members").get();
                 const socMembers = memSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                 const foundMember = socMembers.find(m => {
@@ -752,12 +951,14 @@
             const societyName = document.getElementById('newSocietyName').value.trim();
             const adminUsername = document.getElementById('newSocAdminUser').value.trim();
             const adminPassword = document.getElementById('newSocAdminPass').value.trim();
+            const billingMode = document.getElementById('newSocBillingMode').value;
             const expiryDate = document.getElementById('newSocExpiry').value;
 
             socRef(socId).set({
                 societyName,
                 adminUsername,
                 adminPassword,
+                billingMode,
                 expiryDate,
                 isActive: true,
                 createdAt: new Date().toISOString()
@@ -773,7 +974,7 @@
             tbody.innerHTML = '';
 
             if (societiesList.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-400">තවම සමිති ගිණුම් සාදා නැත.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">තවම සමිති ගිණුම් සාදා නැත.</td></tr>`;
                 return;
             }
 
@@ -781,6 +982,7 @@
 
             societiesList.forEach(soc => {
                 const expired = soc.expiryDate && today > soc.expiryDate;
+                const modeLabel = soc.billingMode === 'weekly' ? 'සතිපතා (සති 5/මාස)' : 'මාසික (මාස 12)';
                 const statusBadge = !soc.isActive
                     ? `<span class="bg-red-500/20 text-red-400 px-2.5 py-1 rounded-full text-xs font-bold">Deactivated</span>`
                     : expired
@@ -797,9 +999,13 @@
                             <div>User: <b>${soc.adminUsername}</b></div>
                             <div>Pass: <b>${soc.adminPassword}</b></div>
                         </td>
+                        <td class="p-4 text-xs text-blue-300 font-semibold">${modeLabel}</td>
                         <td class="p-4 text-xs font-mono">${soc.expiryDate || '-'}</td>
                         <td class="p-4">${statusBadge}</td>
                         <td class="p-4 text-center space-x-2">
+                            <button onclick="toggleSocietyBillingMode('${soc.id}', '${soc.billingMode || 'monthly'}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                                මාසික/සතිපතා
+                            </button>
                             <button onclick="toggleSocietyActive('${soc.id}', ${soc.isActive !== false})" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">
                                 ${soc.isActive !== false ? 'Disable' : 'Enable'}
                             </button>
@@ -813,6 +1019,11 @@
                     </tr>
                 `;
             });
+        }
+
+        function toggleSocietyBillingMode(socId, currentMode) {
+            const nextMode = currentMode === 'weekly' ? 'monthly' : 'weekly';
+            socRef(socId).update({ billingMode: nextMode });
         }
 
         function toggleSocietyActive(socId, currentActive) {
@@ -839,10 +1050,14 @@
             document.getElementById('mainDashboard').classList.remove('hidden');
             document.title = currentSocietyName;
             document.getElementById('headerSocietyCode').innerText = `සමිති කේතය: ${currentSocietyId}`;
+            refreshYearSelectors();
+            updateModeLabels();
 
             if (currentUserRole === 'admin') {
                 document.getElementById('headerTitle').innerText = `${currentSocietyName} (පාලක මණ්ඩලය)`;
                 document.getElementById('userRoleBadge').innerText = '🛡️ Admin ගිණුම';
+                document.getElementById('adminBillingModeSwitch').classList.remove('hidden');
+                document.getElementById('adminBillingModeSwitch').classList.add('flex');
                 document.getElementById('visionEditBtn').classList.remove('hidden');
                 document.getElementById('missionEditBtn').classList.remove('hidden');
                 document.getElementById('adminStatsCards').classList.remove('hidden');
@@ -881,6 +1096,17 @@
                         alert("ඔබගේ සමිති ගිණුමේ කාලය අවසන් වී ඇත හෝ අක්‍රිය කර ඇත.");
                         handleLogout();
                         return;
+                    }
+                    if (Array.isArray(data.customYears)) {
+                        availableYears = [...new Set([...availableYears, ...data.customYears])].sort();
+                        refreshYearSelectors();
+                    }
+                    const nextMode = data.billingMode === 'weekly' ? 'weekly' : 'monthly';
+                    if (nextMode !== currentBillingMode) {
+                        currentBillingMode = nextMode;
+                        updateModeLabels();
+                        renderMembers();
+                        if (currentUserRole === 'member') renderMemberPersonalStats();
                     }
                     if (data.societyName) {
                         currentSocietyName = data.societyName;
@@ -955,25 +1181,38 @@
             const fee = parseInt(document.getElementById('monthlyFee').value) || 0;
             
             if (phone.startsWith('0')) phone = '94' + phone.substring(1);
-            const months = new Array(12).fill(false);
+            const yearlyMonths = {};
+            const yearlyWeeks = {};
+            availableYears.forEach(y => {
+                yearlyMonths[y] = new Array(12).fill(false);
+                yearlyWeeks[y] = new Array(TOTAL_WEEK_SLOTS).fill(false);
+            });
             
             socRef(currentSocietyId).collection("members").add({
-                memberIdNum, name, phone, address, username, password, fee, months
+                memberIdNum, name, phone, address, username, password, fee, yearlyMonths, yearlyWeeks
             }).then(() => {
                 document.getElementById('memberForm').reset();
                 alert('සාමාජිකයා සාර්ථකව එකතු විය!');
             }).catch(err => alert("Error: " + err.message));
         });
 
-        function toggleMonth(docId, monthIndex, currentStatus) {
+        function toggleSlot(docId, slotIndex, currentStatus) {
             let memberDoc = members.find(m => m.id === docId);
             if (!memberDoc) return;
-            let updatedMonths = [...(memberDoc.months || new Array(12).fill(false))];
-            updatedMonths[monthIndex] = !currentStatus;
 
-            socRef(currentSocietyId).collection("members").doc(docId).update({
-                months: updatedMonths
-            });
+            if (currentBillingMode === 'weekly') {
+                let updatedWeeks = getMemberYearWeeks(memberDoc, selectedYear);
+                updatedWeeks[slotIndex] = !currentStatus;
+                const updatePayload = {};
+                updatePayload[`yearlyWeeks.${selectedYear}`] = updatedWeeks;
+                socRef(currentSocietyId).collection("members").doc(docId).update(updatePayload);
+            } else {
+                let updatedMonths = getMemberYearMonths(memberDoc, selectedYear);
+                updatedMonths[slotIndex] = !currentStatus;
+                const updatePayload = {};
+                updatePayload[`yearlyMonths.${selectedYear}`] = updatedMonths;
+                socRef(currentSocietyId).collection("members").doc(docId).update(updatePayload);
+            }
         }
 
         function deleteMember(docId) {
@@ -983,8 +1222,10 @@
         }
 
         function renderMembers() {
+            const memberTableHead = document.getElementById('memberTableHead');
             const memberTableBody = document.getElementById('memberTableBody');
             const totalMembers = document.getElementById('totalMembers');
+            const isWeekly = currentBillingMode === 'weekly';
 
             members.sort((a, b) => {
                 let idA = (a.memberIdNum || '').toString().trim();
@@ -992,27 +1233,88 @@
                 return idA.localeCompare(idB, undefined, { numeric: true, sensitivity: 'base' });
             });
 
-            if (currentUserRole === 'admin' && memberTableBody) {
+            if (currentUserRole === 'admin' && memberTableHead && memberTableBody) {
+                if (isWeekly) {
+                    let monthHeaders = shortMonthNames.map(m =>
+                        `<th class="p-3 border-b text-center min-w-[135px]">
+                            <div>${m}</div>
+                            <div class="text-[10px] font-semibold text-gray-400 mt-0.5">ස1 • ස2 • ස3 • ස4 • ස5</div>
+                        </th>`
+                    ).join('');
+
+                    memberTableHead.innerHTML = `
+                        <tr class="bg-gray-100/70 text-gray-600 text-xs font-black uppercase tracking-wider">
+                            <th class="p-4 border-b min-w-[210px]">සා. අංකය / නම / Login</th>
+                            ${monthHeaders}
+                            <th class="p-4 border-b text-center min-w-[130px]">${selectedYear} එකතුව (රු.)</th>
+                            <th class="p-4 border-b text-center">ක්‍රියාව</th>
+                        </tr>
+                    `;
+                } else {
+                    let monthHeaders = shortMonthNames.map(m =>
+                        `<th class="p-4 border-b text-center">${m}</th>`
+                    ).join('');
+
+                    memberTableHead.innerHTML = `
+                        <tr class="bg-gray-100/70 text-gray-600 text-xs font-black uppercase tracking-wider">
+                            <th class="p-4 border-b">සා. අංකය / නම / Login විස්තර</th>
+                            ${monthHeaders}
+                            <th class="p-4 border-b text-center">${selectedYear} එකතුව (රු.)</th>
+                            <th class="p-4 border-b text-center">ක්‍රියාව</th>
+                        </tr>
+                    `;
+                }
+
                 memberTableBody.innerHTML = '';
+                const colSpanCount = 15;
+
                 if (members.length === 0) {
-                    memberTableBody.innerHTML = `<tr><td colspan="15" class="p-8 text-center text-gray-400 font-medium">තවම සාමාජිකයින් ඇතුළත් කර නැත.</td></tr>`;
+                    memberTableBody.innerHTML = `<tr><td colspan="${colSpanCount}" class="p-8 text-center text-gray-400 font-medium">තවම සාමාජිකයින් ඇතුළත් කර නැත.</td></tr>`;
                 } else {
                     members.forEach((member) => {
-                        let monthsHtml = '';
-                        let paidMonthsCount = 0;
-                        let memberMonths = member.months || new Array(12).fill(false);
-                        
-                        for (let m = 0; m < 12; m++) {
-                            let isChecked = memberMonths[m] ? 'checked' : '';
-                            if (memberMonths[m]) paidMonthsCount++;
-                            monthsHtml += `
-                                <td class="p-3 text-center border-b border-gray-100">
-                                    <input type="checkbox" ${isChecked} onclick="toggleMonth('${member.id}', ${m}, ${!!memberMonths[m]})" class="w-4 h-4 text-blue-600 rounded cursor-pointer accent-blue-600">
-                                </td>
-                            `;
+                        let slotsHtml = '';
+                        let paidCount = 0;
+
+                        if (isWeekly) {
+                            let memberWeeks = getMemberYearWeeks(member, selectedYear);
+                            paidCount = memberWeeks.filter(Boolean).length;
+
+                            for (let m = 0; m < 12; m++) {
+                                let weekCheckboxes = '';
+                                for (let w = 0; w < WEEKS_PER_MONTH; w++) {
+                                    const slotIdx = m * WEEKS_PER_MONTH + w;
+                                    const isChecked = memberWeeks[slotIdx] ? 'checked' : '';
+                                    weekCheckboxes += `
+                                        <label class="flex flex-col items-center cursor-pointer" title="${monthNames[m]} - සතිය ${w + 1}">
+                                            <span class="text-[9px] text-gray-400 font-bold mb-0.5">${w + 1}</span>
+                                            <input type="checkbox" ${isChecked} onclick="toggleSlot('${member.id}', ${slotIdx}, ${!!memberWeeks[slotIdx]})" class="w-3.5 h-3.5 text-blue-600 rounded cursor-pointer accent-blue-600">
+                                        </label>
+                                    `;
+                                }
+                                slotsHtml += `
+                                    <td class="p-2 text-center border-b border-l border-gray-100">
+                                        <div class="flex items-center justify-center gap-1.5">${weekCheckboxes}</div>
+                                    </td>
+                                `;
+                            }
+                        } else {
+                            let memberMonths = getMemberYearMonths(member, selectedYear);
+                            for (let m = 0; m < 12; m++) {
+                                let isChecked = memberMonths[m] ? 'checked' : '';
+                                if (memberMonths[m]) paidCount++;
+                                slotsHtml += `
+                                    <td class="p-3 text-center border-b border-gray-100">
+                                        <input type="checkbox" ${isChecked} onclick="toggleSlot('${member.id}', ${m}, ${!!memberMonths[m]})" class="w-4 h-4 text-blue-600 rounded cursor-pointer accent-blue-600">
+                                    </td>
+                                `;
+                            }
                         }
-                        let memberTotal = paidMonthsCount * (member.fee || 0);
+
+                        let memberYearTotal = paidCount * (member.fee || 0);
+                        let memberAllTotal = getMemberAllYearsTotal(member);
                         let displayMemId = member.memberIdNum ? member.memberIdNum : 'අංකයක් නැත';
+                        let feeUnitText = isWeekly ? 'සතියක ගාස්තුව' : 'මාසික ගාස්තුව';
+
                         memberTableBody.innerHTML += `
                             <tr class="hover:bg-blue-50/40 transition">
                                 <td class="p-4 border-b border-gray-100">
@@ -1020,10 +1322,13 @@
                                     <div class="font-bold text-gray-900 mt-1">${member.name}</div>
                                     <div class="text-xs text-gray-500">${member.phone || ''} • ${member.address || ''}</div>
                                     <div class="text-xs text-blue-600 font-medium mt-0.5">User: <b>${member.username || 'නැත'}</b> | Pass: <b>${member.password || 'නැත'}</b></div>
-                                    <div class="text-xs font-bold text-emerald-600 mt-1">ගාස්තුව: රු. ${member.fee || 0}</div>
+                                    <div class="text-xs font-bold text-emerald-600 mt-1">${feeUnitText}: රු. ${member.fee || 0} (${paidCount} ${isWeekly ? 'සති' : 'මාස'})</div>
                                 </td>
-                                ${monthsHtml}
-                                <td class="p-4 text-center border-b border-gray-100 font-black text-emerald-600">රු. ${memberTotal.toLocaleString()}</td>
+                                ${slotsHtml}
+                                <td class="p-4 text-center border-b border-gray-100">
+                                    <div class="font-black text-emerald-600">රු. ${memberYearTotal.toLocaleString()}</div>
+                                    <div class="text-[11px] font-bold text-slate-500 mt-1">සියලු වර්ෂ: රු. ${memberAllTotal.toLocaleString()}</div>
+                                </td>
                                 <td class="p-4 text-center border-b border-gray-100 space-y-1.5">
                                     <button onclick="openReceipt('${member.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold block w-full transition shadow-sm">රිසිට් 📄</button>
                                     <button onclick="deleteMember('${member.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-xl text-xs font-semibold block w-full transition">මකන්න</button>
@@ -1038,29 +1343,64 @@
         }
 
         function calculateGlobalTotals() {
-            let grandTotal = 0;
+            let selectedYearTotal = 0;
+            let allYearsTotal = 0;
             let monthlyTotals = new Array(12).fill(0);
+            let yearlyTotalsMap = {};
+            const isWeekly = currentBillingMode === 'weekly';
+
+            const trackedYears = getAllTrackedYears();
+            trackedYears.forEach(yr => {
+                yearlyTotalsMap[yr] = 0;
+            });
 
             members.forEach(m => {
-                let mMonths = m.months || new Array(12).fill(false);
-                let ticks = mMonths.filter(Boolean).length;
-                grandTotal += ticks * (m.fee || 0);
-                
-                for (let mIdx = 0; mIdx < 12; mIdx++) {
-                    if (mMonths[mIdx]) {
-                        monthlyTotals[mIdx] += (m.fee || 0);
+                const fee = m.fee || 0;
+
+                if (isWeekly) {
+                    let mWeeks = getMemberYearWeeks(m, selectedYear);
+                    let ticks = mWeeks.filter(Boolean).length;
+                    selectedYearTotal += ticks * fee;
+
+                    for (let mIdx = 0; mIdx < 12; mIdx++) {
+                        let monthWeeksPaid = 0;
+                        for (let w = 0; w < WEEKS_PER_MONTH; w++) {
+                            if (mWeeks[mIdx * WEEKS_PER_MONTH + w]) monthWeeksPaid++;
+                        }
+                        monthlyTotals[mIdx] += monthWeeksPaid * fee;
+                    }
+                } else {
+                    let mMonths = getMemberYearMonths(m, selectedYear);
+                    let ticks = mMonths.filter(Boolean).length;
+                    selectedYearTotal += ticks * fee;
+
+                    for (let mIdx = 0; mIdx < 12; mIdx++) {
+                        if (mMonths[mIdx]) {
+                            monthlyTotals[mIdx] += fee;
+                        }
                     }
                 }
+
+                trackedYears.forEach(yr => {
+                    const yrTicks = getActiveSlotsForYear(m, yr).filter(Boolean).length;
+                    const yrAmount = yrTicks * fee;
+                    yearlyTotalsMap[yr] = (yearlyTotalsMap[yr] || 0) + yrAmount;
+                    allYearsTotal += yrAmount;
+                });
             });
 
             window.societyMonthlyTotals = monthlyTotals;
-            window.societyGrandTotal = grandTotal;
+            window.societyGrandTotal = selectedYearTotal;
+            window.societyAllYearsTotal = allYearsTotal;
+            window.societyYearlyTotalsMap = yearlyTotalsMap;
 
             const totalCollectedMoney = document.getElementById('totalCollectedMoney');
+            const allYearsTotalMoney = document.getElementById('allYearsTotalMoney');
             const memberGrandTotalDisplay = document.getElementById('memberGrandTotalDisplay');
 
-            if (totalCollectedMoney) totalCollectedMoney.innerText = 'Rs. ' + grandTotal.toLocaleString();
-            if (memberGrandTotalDisplay) memberGrandTotalDisplay.innerText = 'Rs. ' + grandTotal.toLocaleString();
+            if (totalCollectedMoney) totalCollectedMoney.innerText = 'Rs. ' + selectedYearTotal.toLocaleString();
+            if (allYearsTotalMoney) allYearsTotalMoney.innerText = 'Rs. ' + allYearsTotal.toLocaleString();
+            if (memberGrandTotalDisplay) memberGrandTotalDisplay.innerText = 'Rs. ' + selectedYearTotal.toLocaleString();
         }
 
         document.getElementById('leaderForm').addEventListener('submit', function(e) {
@@ -1176,46 +1516,103 @@
             });
         });
 
+        function buildMemberPaidSummary(member, year = selectedYear) {
+            const isWeekly = currentBillingMode === 'weekly';
+            let paidList = [];
+            let unpaidList = [];
+
+            if (isWeekly) {
+                let weeksArr = getMemberYearWeeks(member, year);
+                for (let m = 0; m < 12; m++) {
+                    let paidW = [];
+                    let unpaidW = [];
+                    for (let w = 0; w < WEEKS_PER_MONTH; w++) {
+                        if (weeksArr[m * WEEKS_PER_MONTH + w]) paidW.push(w + 1);
+                        else unpaidW.push(w + 1);
+                    }
+                    if (paidW.length > 0) paidList.push(`${monthNames[m]} (සති ${paidW.join(', ')})`);
+                    if (unpaidW.length > 0) unpaidList.push(`${monthNames[m]} (සති ${unpaidW.join(', ')})`);
+                }
+            } else {
+                let monthsArr = getMemberYearMonths(member, year);
+                monthsArr.forEach((isPaid, idx) => {
+                    if (isPaid) paidList.push(monthNames[idx]);
+                    else unpaidList.push(monthNames[idx]);
+                });
+            }
+
+            return { paidList, unpaidList };
+        }
+
         function renderMemberPersonalStats() {
             let member = members.find(m => m.name === currentLoggedInMember);
             if (!member) return;
 
             document.getElementById('welcomeMemberName').innerText = member.name;
             document.getElementById('welcomeMemberIdNum').innerText = member.memberIdNum || 'නැත';
+            document.getElementById('memberAllYearsTotalDisplay').innerText = 'Rs. ' + getMemberAllYearsTotal(member).toLocaleString();
 
-            let paidList = [];
-            let unpaidList = [];
-            let memberMonths = member.months || new Array(12).fill(false);
+            const isWeekly = currentBillingMode === 'weekly';
+            document.getElementById('memberPaidTitle').innerHTML = isWeekly
+                ? `✅ ගෙවූ සති (<span class="activeYearLabel">${selectedYear}</span>)`
+                : `✅ ගෙවූ මාස (<span class="activeYearLabel">${selectedYear}</span>)`;
+            document.getElementById('memberUnpaidTitle').innerHTML = isWeekly
+                ? `❌ තවම ගෙවිය යුතු සති (<span class="activeYearLabel">${selectedYear}</span>)`
+                : `❌ තවම ගෙවිය යුතු මාස (<span class="activeYearLabel">${selectedYear}</span>)`;
 
-            memberMonths.forEach((isPaid, idx) => {
-                if (isPaid) paidList.push(monthNames[idx]);
-                else unpaidList.push(monthNames[idx]);
-            });
+            const { paidList, unpaidList } = buildMemberPaidSummary(member, selectedYear);
+            const emptyPaidMsg = isWeekly ? "කිසිදු සතියක් ගෙවා නැත" : "කිසිදු මාසයක් ගෙවා නැත";
+            const allPaidMsg = isWeekly ? "සියලුම සති ගෙවා අවසන්! 🎉" : "සියලුම මාස ගෙවා අවසන්! 🎉";
 
-            document.getElementById('memberPaidMonthsList').innerText = paidList.length > 0 ? paidList.join(', ') : "කිසිදු මාසයක් ගෙවා නැත";
-            document.getElementById('memberUnpaidMonthsList').innerText = unpaidList.length > 0 ? unpaidList.join(', ') : "සියලුම මාස ගෙවා අවසන්! 🎉";
+            document.getElementById('memberPaidMonthsList').innerText = paidList.length > 0 ? paidList.join(', ') : emptyPaidMsg;
+            document.getElementById('memberUnpaidMonthsList').innerText = unpaidList.length > 0 ? unpaidList.join(', ') : allPaidMsg;
         }
 
         function openMonthlyBreakdownModal() {
             let totals = window.societyMonthlyTotals || new Array(12).fill(0);
-            let gTotal = window.societyGrandTotal || 0;
+            let yTotal = window.societyGrandTotal || 0;
+            let allTotal = window.societyAllYearsTotal || 0;
+            let yearlyMap = window.societyYearlyTotalsMap || {};
             let contentHtml = '';
 
             monthNames.forEach((mName, idx) => {
                 let mSum = totals[idx];
                 let colorClass = mSum > 0 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : 'text-gray-400 bg-gray-50 border-gray-100';
                 contentHtml += `
-                    <div class="flex justify-between items-center p-3 rounded-2xl border ${colorClass} text-sm">
-                        <span class="font-bold">📅 ${mName} මාසය</span>
+                    <div class="flex justify-between items-center p-2.5 rounded-2xl border ${colorClass} text-xs md:text-sm">
+                        <span class="font-bold">📅 ${mName} (${selectedYear})</span>
                         <span class="font-black">රු. ${mSum.toLocaleString()}</span>
                     </div>
                 `;
             });
 
             contentHtml += `
-                <div class="flex justify-between items-center p-4 rounded-2xl bg-blue-600 text-white font-bold text-base mt-4 shadow-lg shadow-blue-500/20">
-                    <span>✨ සම්පූර්ණ සමස්ත එකතුව (Grand Total)</span>
-                    <span class="text-lg font-black">රු. ${gTotal.toLocaleString()}</span>
+                <div class="flex justify-between items-center p-3.5 rounded-2xl bg-blue-600 text-white font-bold text-sm mt-3 shadow-md">
+                    <span>📌 ${selectedYear} වර්ෂයේ එකතුව</span>
+                    <span class="text-base font-black">රු. ${yTotal.toLocaleString()}</span>
+                </div>
+            `;
+
+            const yearsWithData = Object.keys(yearlyMap).sort();
+            if (yearsWithData.length > 0) {
+                contentHtml += `<div class="pt-3 mt-3 border-t border-gray-200 space-y-1.5">`;
+                contentHtml += `<div class="text-xs font-black text-gray-500 uppercase px-1">📆 වර්ෂය අනුව එකතු වූ මුදල්</div>`;
+                yearsWithData.forEach(yr => {
+                    const amt = yearlyMap[yr] || 0;
+                    contentHtml += `
+                        <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs md:text-sm">
+                            <span class="font-bold text-slate-700">${yr} වර්ෂය</span>
+                            <span class="font-black text-slate-900">රු. ${amt.toLocaleString()}</span>
+                        </div>
+                    `;
+                });
+                contentHtml += `</div>`;
+            }
+
+            contentHtml += `
+                <div class="flex justify-between items-center p-4 rounded-2xl bg-emerald-600 text-white font-bold text-base mt-3 shadow-lg shadow-emerald-500/20">
+                    <span>🏦 සියලුම වර්ෂවල මුළු එකතුව</span>
+                    <span class="text-lg font-black">රු. ${allTotal.toLocaleString()}</span>
                 </div>
             `;
 
@@ -1231,28 +1628,49 @@
             let member = members.find(m => m.id === docId);
             if (!member) return;
             
-            let paidMonthsList = [];
-            let memberMonths = member.months || new Array(12).fill(false);
-            memberMonths.forEach((isPaid, idx) => { if (isPaid) paidMonthsList.push(monthNames[idx]); });
+            const isWeekly = currentBillingMode === 'weekly';
+            const { paidList } = buildMemberPaidSummary(member, selectedYear);
 
-            let paidText = paidMonthsList.length > 0 ? paidMonthsList.join(', ') : "කිසිදු මාසයක් ගෙවා නැත";
-            let paidMonthsCount = memberMonths.filter(Boolean).length;
-            let totalAmount = paidMonthsCount * (member.fee || 0);
+            let paidText = paidList.length > 0
+                ? paidList.join(', ')
+                : (isWeekly ? "කිසිදු සතියක් ගෙවා නැත" : "කිසිදු මාසයක් ගෙවා නැත");
 
-            activeReceiptData = { memberIdNum: member.memberIdNum, name: member.name, phone: member.phone, fee: member.fee, paidText: paidText, totalAmount: totalAmount };
+            let paidSlotsCount = getActiveSlotsForYear(member, selectedYear).filter(Boolean).length;
+            let yearTotalAmount = paidSlotsCount * (member.fee || 0);
+            let allYearsTotalAmount = getMemberAllYearsTotal(member);
+            let slotLabel = isWeekly ? `ගෙවූ සති (${selectedYear})` : `ගෙවූ මාස (${selectedYear})`;
+
+            activeReceiptData = {
+                year: selectedYear,
+                isWeekly,
+                memberIdNum: member.memberIdNum,
+                name: member.name,
+                phone: member.phone,
+                fee: member.fee,
+                paidCount: paidSlotsCount,
+                paidText: paidText,
+                totalAmount: yearTotalAmount,
+                allYearsTotalAmount: allYearsTotalAmount
+            };
+
             document.getElementById('receiptContent').innerHTML = `
                 <div class="text-center border-b border-gray-100 pb-4 mb-4">
                     <h3 class="text-xl font-black text-gray-900">${currentSocietyName}</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">නිල ගෙවීම් රිසිට්පත</p>
+                    <p class="text-xs text-gray-400 mt-0.5">නිල ගෙවීම් රිසිට්පත (${selectedYear} • ${isWeekly ? 'සතිපතා' : 'මාසික'})</p>
                 </div>
                 <div class="space-y-2.5 text-sm text-gray-700">
+                    <p class="flex justify-between border-b border-gray-50 pb-1.5"><strong>වර්ෂය:</strong> <span class="font-mono text-blue-600 font-bold">${selectedYear}</span></p>
                     <p class="flex justify-between border-b border-gray-50 pb-1.5"><strong>සාමාජික අංකය:</strong> <span class="font-mono text-indigo-600 font-bold">${member.memberIdNum || 'නැත'}</span></p>
                     <p class="flex justify-between border-b border-gray-50 pb-1.5"><strong>සාමාජිකයා:</strong> <span class="font-bold">@${member.name}</span></p>
                     <p class="flex justify-between border-b border-gray-50 pb-1.5"><strong>දුරකථන:</strong> <span>+${member.phone || ''}</span></p>
-                    <p class="pt-1"><strong>ගෙවූ මාස:</strong><br><span class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl block mt-1 border border-gray-100">${paidText}</span></p>
+                    <p class="pt-1"><strong>${slotLabel}:</strong><br><span class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl block mt-1 border border-gray-100">${paidText}</span></p>
                     <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-2xl flex justify-between items-center mt-3">
-                        <strong class="text-emerald-800 text-xs uppercase">සමස්ත ගෙවීම:</strong> 
-                        <span class="text-lg font-black text-emerald-600">රු. ${totalAmount.toLocaleString()}</span>
+                        <strong class="text-emerald-800 text-xs uppercase">${selectedYear} ගෙවීම (${paidSlotsCount} ${isWeekly ? 'සති' : 'මාස'}):</strong> 
+                        <span class="text-lg font-black text-emerald-600">රු. ${yearTotalAmount.toLocaleString()}</span>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-100 p-3 rounded-2xl flex justify-between items-center">
+                        <strong class="text-blue-900 text-xs uppercase">සියලු වර්ෂ මුළු ගෙවීම:</strong> 
+                        <span class="text-base font-black text-blue-700">රු. ${allYearsTotalAmount.toLocaleString()}</span>
                     </div>
                 </div>
             `;
@@ -1263,7 +1681,8 @@
 
         function sendReceiptGroupWhatsApp() {
             if (!activeReceiptData) return;
-            let message = `🌟 *${currentSocietyName} - ගෙවීම් රිසිට්පත* 🌟\n\n🆔 සා. අංකය: ${activeReceiptData.memberIdNum || 'නැත'}\n👤 සාමාජිකයා: *@${activeReceiptData.name}*\n📅 ගෙවූ මාස: ${activeReceiptData.paidText}\n\n*✅ සමස්ත ගෙවීම: රු. ${activeReceiptData.totalAmount.toLocaleString()}*\n\nස්තූතියි!`;
+            const periodLabel = activeReceiptData.isWeekly ? "ගෙවූ සති" : "ගෙවූ මාස";
+            let message = `🌟 *${currentSocietyName} - ගෙවීම් රිසිට්පත (${activeReceiptData.year})* 🌟\n\n📅 වර්ෂය: ${activeReceiptData.year}\n🆔 සා. අංකය: ${activeReceiptData.memberIdNum || 'නැත'}\n👤 සාමාජිකයා: *@${activeReceiptData.name}*\n🗓️ ${periodLabel}: ${activeReceiptData.paidText}\n\n*✅ ${activeReceiptData.year} ගෙවීම: රු. ${activeReceiptData.totalAmount.toLocaleString()}*\n*🏦 සියලු වර්ෂ මුළු ගෙවීම: රු. ${activeReceiptData.allYearsTotalAmount.toLocaleString()}*\n\nස්තූතියි!`;
             let encodedMessage = encodeURIComponent(message);
             window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
         }
